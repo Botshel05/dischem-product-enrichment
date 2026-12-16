@@ -2,7 +2,7 @@
 
 Solution to the [Dis-Chem Product Data Enrichment Challenge](https://zindi.world/competitions/dischem-product-data-entichment-challenge) on Zindi.
 The pipeline fills in ten catalogue fields (names, descriptions, ingredients, storage, variants, specifications, weight, dimensions, nutrition)
-for 1,157 partially masked product records. It uses only the supplied data and open-weight models, and runs on **one 16 GB GPU in about 83 minutes**.
+for 1,157 partially masked product records. It uses only the supplied data and open-weight models, and runs on one 16 GB GPU in 83 minutes.
 
 **Author:** Botshelo Malatji ([@Botshel05](https://github.com/Botshel05))
 
@@ -37,7 +37,7 @@ Test_Masked.csv ─┬─► baseline.py ─────────── expli
 
 ## 2. How to run
 
-**Hardware / limits:** one NVIDIA GPU with 16 GB+ (tested on a Kaggle T4). The submitted v3 run took **83.0 min** (limit 180 min), with peak GPU memory under 16 GB (limit 24 GB). There are no paid services or APIs; compute on a rented T4 for 1.5 h costs well under US$20.
+**Hardware / limits:** one NVIDIA GPU with 16 GB+ (tested on a Kaggle T4). The submitted v3 run took 83.0 min (limit 180 min), with peak GPU memory under 16 GB (limit 24 GB). No paid services or APIs are used. Against the US$20 inference-cost cap: the run needs about 1.5 GPU-hours on a T4.
 
 **Data:** put the challenge files in one folder (`Test_Masked.csv`, `template_input.csv`, `template.csv`, `unlabelled_data.csv`, `image_mapping.xlsx`) and extract the product images needed for test/template products:
 
@@ -56,7 +56,7 @@ python src/extract_images.py /path/to/product_images.zip     # -> $DISCHEM_DATA/
 
 The v4 variant is the same pipeline with `--fewshot fixed --style source` (plain run) and `--fewshot matched --style source` (rich run).
 
-## 3. Local validation (the most important part)
+## 3. Local validation
 
 The public leaderboard scores ~350 products, and differences under ~0.01 are noise. Instead of tuning on it, I built a local validation set:
 
@@ -64,7 +64,7 @@ The public leaderboard scores ~350 products, and differences under ~0.01 are noi
 * The validation records are **excluded** from sibling search and classifier training, so there's no leakage.
 * **`validation/evaluate.py`** scores per field (item-level F1 with fuzzy matching for structured fields, content-word F1 for text), split by *has description / no description*.
 
-**Ablation: which parts help?** (`validation/results/ablation_results.csv`, gold = pipeline on the unmasked records)
+**Ablation: which parts help?** (`validation/results/ablation_results.csv`; the v3 row is from `exp_7b_vs_14b.csv`, 7B gold. Gold = pipeline on the unmasked records)
 
 | Variant | Overall | No-description products |
 |---|---|---|
@@ -76,14 +76,16 @@ The public leaderboard scores ~350 products, and differences under ~0.01 are noi
 | D: + photos + related (all fields) | 0.668 | 0.465 |
 | **v3: field-wise combination of A and D** | **0.719** | **0.473** |
 
-Findings, all later confirmed in direction by the leaderboard:
-* Post-processing (classifier packaging, removing "guesses") **hurt**: a classifier guess counts as a false positive when the reference has no packaging value.
-* Photos **help descriptions, ingredients and storage** for products without text, but **hurt nutrition badly** (0.65 → 0.22: values misread from photos) and add noise to variants. Using them only where they help gave the best score.
-* A bootstrap over products gave the v3 gain over B a 99% probability of being positive.
+Findings:
+* Post-processing (classifier packaging, removing "guesses") hurt: a classifier guess counts as a false positive when the reference has no packaging value.
+* Photos help descriptions, ingredients and storage for products without text, but hurt nutrition badly (0.65 → 0.22: values misread from photos) and add noise to variants. Using them only where they help gave the best score.
+* Paired bootstrap over the 242 products (`validation/bootstrap.py`, `results/bootstrap_v3.csv`): v3 vs A +0.013 (95% interval +0.007 to +0.020, positive in 100% of resamples); v3 vs B +0.007 (0.000 to +0.015, positive in 97%).
 
-**A pitfall worth knowing:** when the gold answers are written by a model, the scorer rewards agreement with *that* model. Comparing Qwen 7B against 14B (`exp_7b_vs_14b.csv`), each scored ~0.72 against its own gold and ~0.57 against the other's. Model comparisons were therefore made against **model-free** references: the original catalogue descriptions for text, and rules-only extraction for structured fields. On those, 14B was no better than 7B (short description 0.488 vs 0.585) and was about twice as slow, so 7B was kept.
+Three of these changes were also submitted, and the leaderboard moved the same way each time, though every gap was within noise: post-processing (0.6040 vs 0.6057 without it), photos for all fields (v2, 0.5983) and the v3 combination (0.6075).
 
-**Prompt experiments** (`exp_examples_wording.csv`, model-free scoring): examples matched to the product type improved text for products without descriptions (+0.04 short, +0.02 long) but lowered structured fields (0.342 → 0.322). A "reuse the record's wording" rule helped slightly everywhere. The best mix (v4) scored within noise of v3 on the leaderboard.
+**A pitfall:** when the gold answers are written by a model, the scorer rewards agreement with *that* model. Comparing Qwen 7B against 14B (`exp_7b_vs_14b.csv`), each scored ~0.72 against its own gold and ~0.57 against the other's. Model comparisons were therefore made against model-free references: the original catalogue descriptions for text, and rules-only extraction for structured fields. On those, 14B was no better than 7B (short description 0.488 vs 0.585) and was about twice as slow, so 7B was kept.
+
+**Prompt experiments** (`exp_examples_wording.csv`, model-free scoring): examples matched to the product type improved text for products without descriptions (+0.04 short, +0.02 long) but lowered structured fields (0.342 → 0.322). A "reuse the record's wording" rule improved text slightly (short 0.585 → 0.589, long 0.554 → 0.564) with a small drop on structured fields (0.342 → 0.337). The best mix (v4) scored within noise of v3 on the leaderboard.
 
 ## 4. Rules compliance
 
@@ -98,7 +100,7 @@ Findings, all later confirmed in direction by the leaderboard:
 ```
 src/            baseline.py, vision_stage.py, llm_stage.py, combine.py, extract_images.py
 notebooks/      run_pipeline_kaggle.ipynb (submission), validation + experiment notebooks
-validation/     make_valset.py, evaluate.py, postprocess.py (rejected experiment), results/*.csv
+validation/     make_valset.py, evaluate.py, bootstrap.py, postprocess.py (rejected experiment), results/*.csv
 run_pipeline.sh end-to-end inference script
 ```
 

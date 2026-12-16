@@ -4,6 +4,6 @@ transformers>=4.45
 pandas
 numpy
 scikit-learn
+scipy
 openpyxl           # reads image_mapping.xlsx
 pillow
-python-docx        # only for reading the challenge info doc, optional

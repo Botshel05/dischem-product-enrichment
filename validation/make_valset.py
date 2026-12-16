@@ -36,7 +36,7 @@ def main(n=240, seed=7):
         k_img = int(round(k * t.loc[t.category_group == grp, "record_id"].isin(has_img).mean()))
         with_img, no_img = pool[pool.img].index, pool[~pool.img].index
         k_img = min(k_img, len(with_img)); k_no = min(k - k_img, len(no_img))
-        k_img = min(len(with_img), k - k_no)
+        k_img = min(len(with_img), k - k_no)  # second pass: top up with photo products if no-photo ones ran out
         picks += list(rng.choice(with_img, size=k_img, replace=False)) + list(rng.choice(no_img, size=k_no, replace=False))
     full = u.loc[picks].drop(columns=["img"]).reset_index(drop=True)
 

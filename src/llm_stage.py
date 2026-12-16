@@ -4,12 +4,12 @@ The rule-based pass keeps the explicit numeric facts (pack size, weight, dimensi
 The LLM writes the text fields and the semantic lists (ingredients, storage, variants,
 application area, packaging, other specs), using only the supplied record.
 
-Run (from the solution folder):
-  python llm_stage.py --input "../template_input.csv" --out tmpl_llm.csv          # quick check, 14 rows
-  python llm_stage.py --input "../Test_Masked.csv"    --out submission_llm.csv    # full run
+Run (DISCHEM_DATA = folder with the challenge files; see run_pipeline.sh for the full pipeline):
+  python src/llm_stage.py --input "$DISCHEM_DATA/template_input.csv" --out tmpl.csv        # quick check, 14 rows
+  python src/llm_stage.py --input "$DISCHEM_DATA/Test_Masked.csv" --out plain_test.csv --no-siblings
 
 Runs on one GPU with vLLM (e.g. Kaggle T4 16 GB). Options: --model Qwen/Qwen2.5-7B-Instruct-AWQ --batch 64 --limit 20
-Set DISCHEM_DATA to the folder holding the challenge CSVs if it is not the parent folder.
+If DISCHEM_DATA is not set, the parent folder of this script is used.
 Progress is cached in <out>.cache.jsonl, so an interrupted run resumes where it stopped.
 """
 import argparse, json, os, re, time
@@ -244,8 +244,7 @@ def vision_nutrition(v):
             x = B.num(val)
             if x is not None:
                 out[basis][B.nut_key(str(name))] = x
-    import re as _re
-    m = _re.match(r"\s*([\d.,]+)\s*(.*)", str(n.get("serving_size") or ""))
+    m = re.match(r"\s*([\d.,]+)\s*(.*)", str(n.get("serving_size") or ""))
     if m:
         out["serving_size"] = {"value": m.group(1).replace(",", "."), "unit": m.group(2).strip()}
     return out if (out["per_100g"] or out["per_serving"]) else None
@@ -354,7 +353,7 @@ def main():
                        os.path.join(DATA, "unlabelled_data.csv"))
         print(f"related catalogue products found for {len(SIBLINGS)} records")
 
-    import random, numpy as np
+    import random
     random.seed(42); np.random.seed(42)
 
     df = pd.read_csv(a.input, dtype=str, keep_default_na=False, na_values=[""])

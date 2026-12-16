@@ -1,8 +1,8 @@
 """Extract only the images needed for the test + template + validation products from product_images.zip,
 and pack them into a small zip for uploading to Kaggle.
 
-Usage (from the solution folder):
-  python extract_images.py "C:\\path\\to\\product_images.zip"
+Usage (DISCHEM_DATA = folder with the challenge files):
+  python src/extract_images.py /path/to/product_images.zip
 Output (in DISCHEM_DATA): needed_images/images/*.jpg  and  dischem_needed_images.zip
 """
 import os, sys, zipfile

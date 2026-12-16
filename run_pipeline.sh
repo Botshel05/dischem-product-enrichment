@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full inference pipeline (v3, the selected submission). Runs on one GPU in ~85 min (Kaggle T4, 16 GB).
+# Full inference pipeline (v3, the selected submission). Took 83 min on one Kaggle T4 (16 GB).
 #   ./run_pipeline.sh <data_folder> [images_folder] [out.csv]
 # data_folder must contain Test_Masked.csv, template_input.csv, template.csv, unlabelled_data.csv, image_mapping.xlsx
 set -euo pipefail

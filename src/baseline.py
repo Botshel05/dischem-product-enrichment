@@ -61,7 +61,7 @@ def bullets(text):
 
 
 SIZE_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(ml|l|g|kg|mg|mcg|s|pack|pk|caps|tabs|tablets|capsules|sachets|'s)\b", re.I)
-UNIT_MAP = {"pk": "pack", "'s": "s", "l": "l"}
+UNIT_MAP = {"pk": "pack", "'s": "s"}
 
 
 def size_from_name(name):
@@ -127,7 +127,7 @@ def parse_nutrition(raw):
     if not nuts:
         return None
     out = {"serving_size": {"value": "", "unit": ""}, "per_100g": {}, "per_serving": {}}
-    # specific keys first so "Of which saturated fat" doesn't hit generic patterns
+    # nut_key() tries the most specific patterns first, so "Of which saturated fat" maps to saturated_fat_g
     for name, vals in nuts.items():
         k = nut_key(name)
         for basis in ("per_100g", "per_serving"):

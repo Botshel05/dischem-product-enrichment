@@ -3,13 +3,13 @@ Clean an LLM submission with evidence rules + classifiers trained on unlabelled_
 
 Usage: python postprocess.py <Test_Masked.csv> <submission_in.csv> <submission_out.csv> [unlabelled_data.csv]
 
-Fixes applied (all deterministic, CPU only, < 1 minute):
+Rules applied (all deterministic, CPU only, < 1 minute):
  1. product_specifications.other: drop attributes that duplicate dedicated fields (weight, pack size, dimensions...).
  2. packaging_type: keep only a known packaging word that the record states; otherwise use a classifier
     trained on catalogue spec tables, but only where the reference very likely has the field.
  3. application_area: blank for categories that never carry it; classifier where the record masks it.
- 5. ingredient_information: dropped when it only repeats words from the product name (e.g. flavours).
  4. variant_attributes: flavours entered as shades (food / sports / vitamins) are moved to flavour.
+ 5. ingredient_information: dropped when it only repeats scent words from a fragrance product's name.
 """
 import difflib, json, re, sys, os
 import numpy as np, pandas as pd
@@ -19,7 +19,7 @@ from sklearn.linear_model import LogisticRegression
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 import baseline as B
 
-# v2: only drop numeric facts that duplicate dedicated fields (harmless duplicates are not penalised,
+# only drop numeric facts that duplicate dedicated fields (harmless duplicates are not penalised,
 # but a mismatching number is; other extras are left alone)
 DUP_ATTRS = {"weight", "net_weight", "volume", "pack_size", "width", "height", "depth", "dimensions", "serving_size"}
 OVERRIDE_CONF = 0.8  # replace an LLM packaging value only when the classifier is this sure it is different
@@ -29,7 +29,7 @@ NO_APPLICATION_AREA = {"BABY CLOTHING", "BABY FOOD AND FEEDING", "BABY HARDWARE"
                        "BABY TOYS", "BEAUTY EXPENSE", "HAIR SALON PROFESSIONAL", "HOME SCENTS", "NUTRITION CATEGORY",
                        "SPORTS RELATED", "VITAMINS / HERBAL", "DIAPERS AND WIPES", "MATERNITY", "BABY FMCG"}
 FLAVOUR_GROUPS = {"SPORTS RELATED", "NUTRITION CATEGORY", "VITAMINS / HERBAL", "BABY FOOD AND FEEDING"}
-# share of catalogue records per group whose spec table has a packaging type (from unlabelled_data.csv)
+# groups whose catalogue spec tables usually list a packaging type (checked on unlabelled_data.csv)
 PACK_GROUPS = {"BABY FOOD AND FEEDING", "BABY HEALTH", "BABY HYGIENE", "BEAUTY", "MATERNITY", "NUTRITION CATEGORY",
                "PERFUMERY", "PERSONAL CARE", "VITAMINS / HERBAL", "COSMETICS"}
 PACK_CONF = 0.6
