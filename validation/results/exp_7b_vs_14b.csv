@@ -1,0 +1,5 @@
+gold,model,overall,overall_has_desc,overall_no_desc,short_vs_original,long_vs_original,long_vs_original_no_desc,ingredients,variants,specs
+gold7.csv,v3_7b.csv,0.7186,0.9065,0.4734,0.585,0.5541,0.2795,0.6231,0.7188,0.6511
+gold7.csv,v3_14b.csv,0.5642,0.6699,0.4263,0.4875,0.5433,0.2711,0.4056,0.3773,0.4067
+gold14.csv,v3_7b.csv,0.5693,0.6654,0.444,0.585,0.5541,0.2795,0.4048,0.3924,0.4002
+gold14.csv,v3_14b.csv,0.7139,0.8987,0.4728,0.4875,0.5433,0.2711,0.6152,0.7071,0.6078
