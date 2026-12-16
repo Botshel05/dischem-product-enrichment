@@ -1,0 +1,9 @@
+# Python 3.11+ (runs used 3.13 on Kaggle); one NVIDIA GPU with >= 16 GB VRAM (tested on a Kaggle T4, 16 GB)
+vllm==0.34.0       # inference engine (open source); version used for the submitted runs
+transformers>=4.45
+pandas
+numpy
+scikit-learn
+openpyxl           # reads image_mapping.xlsx
+pillow
+python-docx        # only for reading the challenge info doc, optional

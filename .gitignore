@@ -1,0 +1,13 @@
+# Competition data must not be shared publicly (Zindi rules) - keep it out of the repository
+*.csv
+!validation/results/*.csv
+*.xlsx
+*.zip
+*.pdf
+*.docx
+*.jsonl
+images/
+needed_images/
+data/
+__pycache__/
+.ipynb_checkpoints/
